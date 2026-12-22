@@ -1,0 +1,1 @@
+Binary search works on sorted data. Search halves the range.

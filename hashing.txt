@@ -1,0 +1,1 @@
+Data structures organise data. A hash table gives fast lookup.
