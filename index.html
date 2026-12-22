@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Document Search Engine</title>
+<style>
+body{margin:0;font-family:Segoe UI,sans-serif;background:#f3f6fa;color:#212934}
+header{background:#0f203a;color:#fff;padding:28px;text-align:center;border-bottom:5px solid #008080}
+main{max-width:860px;margin:24px auto;padding:0 16px}
+form{display:flex;gap:10px}input{flex:1;padding:14px;font-size:18px;border:2px solid #cbd5e1;border-radius:8px}
+button{background:#008080;color:#fff;border:0;border-radius:8px;padding:0 28px;font-size:18px;cursor:pointer}
+#cards{display:flex;gap:14px;margin:20px 0;flex-wrap:wrap}
+.card,.doc{background:#fff;border-radius:10px;padding:16px;box-shadow:0 2px 8px #0001}
+.card{flex:1;min-width:200px;border-top:5px solid #e8892d}.card b{display:block;font-size:26px;margin:6px 0}
+.doc{margin-bottom:12px}small{color:#64748b}
+</style>
+<header><h1>Intelligent Document Search Engine</h1>Linear scan · Sorted inverted index · Hashed inverted index</header>
+<main>
+<form id="f"><input id="q" placeholder="Type one keyword, e.g. data" autofocus><button>Search</button></form>
+<div id="cards"></div><p id="msg"></p><div id="list"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function add(parent,tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.append(e);return e}
+$('f').onsubmit=async ev=>{
+  ev.preventDefault(); $('cards').textContent=$('list').textContent='';
+  let d;
+  try{d=await (await fetch('/search?q='+encodeURIComponent($('q').value))).json()}
+  catch(e){$('msg').textContent='Cannot reach the C++ program. Is it still running?';return}
+  if(d.error){$('msg').textContent=d.error;return}
+  for(const [k,name] of [['linear','Linear scan'],['sorted','Sorted index'],['hashed','Hashed index']]){
+    const c=add($('cards'),'div','','card'); add(c,'span',name); add(c,'b',d[k].us.toFixed(3)+' µs');
+    add(c,'small',d[k].matches+' match(es) · '+d[k].ops+(k=='hashed'?' in bucket':' comparisons'));
+  }
+  $('msg').textContent=(d.same?'✔ All three returned the same documents.':'✖ Results differ.')+(d.results.length?'':' No document matches.')+' Times are averages of 1000 runs.';
+  for(const r of d.results){const c=add($('list'),'div','','doc'); add(c,'strong','['+r.id+'] '+r.title); add(c,'small','  found '+r.count+' time(s)'); add(c,'div','… '+r.snippet+'…')}
+};
+</script>
